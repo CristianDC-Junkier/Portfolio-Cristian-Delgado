@@ -17,6 +17,7 @@ import {
 } from './data/portfolioData';
 import './App.css';
 import { TypingText } from './components/TypingText';
+import { NotFound } from './components/NotFound';
 
 const FILTER_LABELS: Record<ProjectCategory, Record<Lang, string>> = {
   all: { es: 'Todos', en: 'All' },
@@ -68,6 +69,27 @@ export function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [showNotFound, setShowNotFound] = useState(() => {
+    if (typeof window === 'undefined') return false;
+
+    const from404 = window.sessionStorage.getItem('redirected_from_404') === 'true';
+    if (from404) {
+      window.sessionStorage.removeItem('redirected_from_404');
+      return true;
+    }
+
+    const basePath = import.meta.env.BASE_URL;
+    const normalizedBase = basePath.replace(/\/+$/, '') || '/';
+    const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+
+    if (normalizedPath !== normalizedBase) {
+      window.history.replaceState(null, '', basePath);
+      return true;
+    }
+
+    return false;
+  });
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
@@ -116,6 +138,18 @@ export function App() {
     : undefined;
 
   const selectedHighlights = selectedProject?.highlights?.[lang] ?? [];
+
+  if (showNotFound) {
+    return (
+      <NotFound
+        lang={lang}
+        onReturn={() => {
+          setShowNotFound(false);
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -181,7 +215,6 @@ export function App() {
       </header>
 
       <main id="top" className="container">
-        {/* Hero */}
         <section className="hero">
           <p className="hero-eyebrow">{lang === 'es' ? 'Hola, mundo.' : 'Hello, world.'}</p>
           <h1>
@@ -219,7 +252,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Trabajo */}
         <section id="experience" className="section">
           <h2 className="section-title">
             {lang === 'es' ? 'Experiencia Laboral' : 'Work Experience'}
@@ -244,7 +276,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Investigación */}
         <section id="research" className="section">
           <h2 className="section-title">
             {lang === 'es' ? 'Investigación' : 'Research'}
@@ -269,7 +300,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Formación */}
         <section id="education" className="section">
           <h2 className="section-title">
             {lang === 'es' ? 'Formación' : 'Education'}
@@ -290,7 +320,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Stack */}
         <section id="skills" className="section">
           <h2 className="section-title">
             {lang === 'es' ? 'Stack Técnico' : 'Technical Stack'}
@@ -311,7 +340,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Proyectos */}
         <section id="projects" className="section">
           <h2 className="section-title">
             {lang === 'es' ? 'Proyectos Destacados' : 'Featured Projects'}
@@ -365,7 +393,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Certificados, Soft Skills, Idiomas y Permiso */}
         <section id="profile-extras" className="section">
           <h2 className="section-title">
             {lang === 'es'
@@ -424,7 +451,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Contacto */}
         <section id="contact" className="section">
           <div className="contact-box">
             <div>
@@ -453,7 +479,6 @@ export function App() {
         </div>
       </footer>
 
-      {/* Flecha flotante izquierda: volver arriba */}
       <button
         type="button"
         className={`scroll-top-fab ${showScrollTop ? 'visible' : ''}`}
@@ -463,7 +488,6 @@ export function App() {
         <span className="arrow-up" aria-hidden="true" />
       </button>
 
-      {/* Controles flotantes derecha: Sol <-> Luna CSS + EN/ES */}
       <div className="floating-controls" role="group" aria-label="Theme and language">
         <button
           type="button"
@@ -492,7 +516,6 @@ export function App() {
         </button>
       </div>
 
-      {/* Modal */}
       {selectedProject && (
         <div className="modal-backdrop" onClick={() => setSelectedProject(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
