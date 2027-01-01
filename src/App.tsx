@@ -61,8 +61,14 @@ function getInitialTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+function getInitialLang(): Lang {
+  if (typeof window === 'undefined') return 'es';
+  const saved = window.localStorage.getItem('portfolio-lang');
+  return saved === 'en' || saved === 'es' ? saved : 'es';
+}
+
 export function App() {
-  const [lang, setLang] = useState<Lang>('es');
+  const [lang, setLang] = useState<Lang>(getInitialLang);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [category, setCategory] = useState<ProjectCategory>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -122,7 +128,11 @@ export function App() {
   };
 
   const toggleLang = () => {
-    setLang((prev) => (prev === 'es' ? 'en' : 'es'));
+    setLang((prev) => {
+      const next = prev === 'es' ? 'en' : 'es';
+      window.localStorage.setItem('portfolio-lang', next);
+      return next;
+    });
     setMenuOpen(false);
   };
 

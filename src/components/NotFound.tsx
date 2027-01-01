@@ -8,7 +8,7 @@ interface NotFoundProps {
 
 export function NotFound({ lang, onReturn }: NotFoundProps) {
   useEffect(() => {
-    const timer = setTimeout(onReturn, 2500);
+    const timer = setTimeout(onReturn, 1500);
     return () => clearTimeout(timer);
   }, [onReturn]);
 
@@ -45,14 +45,13 @@ export function NotFound({ lang, onReturn }: NotFoundProps) {
         <h1 style={{ fontSize: '1.35rem', marginBottom: '0.5rem' }}>
           {lang === 'es' ? 'Página no encontrada' : 'Page not found'}
         </h1>
-        <p style={{ color: 'var(--muted)', marginBottom: '1.75rem', fontSize: '0.95rem' }}>
-          {lang === 'es'
-            ? 'Esta ruta no existe. Te estoy redirigiendo al inicio...'
-            : 'This route does not exist. Redirecting you back home...'}
+        
+       <p style={{color: 'var(--muted)', marginBottom: '1.75rem', fontSize: '0.95rem', whiteSpace: 'pre-line'}}>
+        {lang === 'es'
+        ? 'Esta ruta no existe.\n\nTe estoy redirigiendo al inicio...'
+        : 'This route does not exist.\n\nRedirecting you back home...'}
         </p>
-        <button type="button" className="btn btn-primary" onClick={onReturn}>
-          {lang === 'es' ? 'Volver al inicio' : 'Back to home'}
-        </button>
+
       </div>
     </main>
   );
